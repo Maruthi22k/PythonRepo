@@ -1,21 +1,32 @@
-name: Run Python Script
-
-on: [push] # Trigger on every push to the repository
+on:
+  workflow_dispatch:
+    inputs:
+      logLevel:
+        description: 'Log level'
+        required: true
+        default: 'warning'
+        type: choice
+        options:
+          - info
+          - warning
+          - debug
+      print_tags:
+        description: 'True to print to STDOUT'
+        required: true
+        type: boolean
+      tags:
+        description: 'Test scenario tags'
+        required: true
+        type: string
+      environment:
+        description: 'Environment to run tests against'
+        type: environment
+        required: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest # Specify the runner environment
-
+  print-tag:
+    runs-on: ubuntu-latest
+    if: ${{ inputs.print_tags }} 
     steps:
-    - uses: actions/checkout@v4 # Checkout the repository code
-    
-    - name: Set up Python
-      uses: actions/setup-python@v5 # Action to set up Python
-      with:
-        python-version: '3.x' # Specify the Python version (e.g., '3.9', '3.10')
-
-    - name: Install dependencies (optional)
-      run: pip install -r requirements.txt # Install dependencies from requirements.txt
-
-    - name: Run Python script
-      run: python your_script.py # Execute your Python script
+      - name: Print the input tag to STDOUT
+        run: echo  The tags are ${{ inputs.tags }}
